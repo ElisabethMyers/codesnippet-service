@@ -1,6 +1,8 @@
 from datetime import datetime, timezone
 from typing import Optional
 from app.extensions import db
+from sqlalchemy.orm import Mapped, mapped_column
+
 
 
 
@@ -8,20 +10,20 @@ class Snippet(db.Model):
     __tablename__ = "snippets"
 
     # primary key
-    id: db.Mapped[int] = db.mapped_column(db.Integer, primary_key=True)
+    id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
 
     # main fields
-    title: db.Mapped[str] = db.mapped_column(db.String(255), index=True)
-    snippet_code: db.Mapped[str] = db.mapped_column(db.Text)
-    corrected_code: db.Mapped[Optional[str]] = db.mapped_column(db.Text)
-    language: db.Mapped[str] = db.mapped_column(db.String(64))
-    description: db.Mapped[Optional[str]] = db.mapped_column(db.Text)
-    tags: db.Mapped[Optional[list[str]]] = db.mapped_column(db.JSON)
-    explanation: db.Mapped[Optional[str]] = db.mapped_column(db.Text)
-    suggestions: db.Mapped[Optional[list]] = db.mapped_column(db.JSON)
-    is_public: db.Mapped[bool] = db.mapped_column(db.Boolean, default=False)
-    created_at: db.Mapped[datetime] = db.mapped_column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
-    updated_at: db.Mapped[datetime] = db.mapped_column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    title: Mapped[str] = mapped_column(db.String(255), index=True)
+    snippet_code: Mapped[str] = mapped_column(db.Text)
+    corrected_code: Mapped[Optional[str]] = mapped_column(db.Text)
+    language: Mapped[str] = mapped_column(db.String(64))
+    description: Mapped[Optional[str]] = mapped_column(db.Text)
+    tags: Mapped[Optional[list[str]]] = mapped_column(db.JSON)
+    explanation: Mapped[Optional[str]] = mapped_column(db.Text)
+    suggestions: Mapped[Optional[list]] = mapped_column(db.JSON)
+    is_public: Mapped[bool] = mapped_column(db.Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_at: Mapped[datetime] = mapped_column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
     def __repr__(self) -> str:
         return f"<Snippet id={self.id!r} title={self.title!r} language={self.language!r}>"
