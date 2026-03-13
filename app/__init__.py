@@ -1,6 +1,7 @@
 from flask import Flask
-from .extensions import db, migrate
+from .extensions import db, migrate, ma
 from flask_cors import CORS
+from .routes import blueprints
 
 def create_app():
     app = Flask(__name__)
@@ -8,7 +9,11 @@ def create_app():
 
     db.init_app(app)
     migrate.init_app(app, db)
+    ma.init_app(app)
     from . import models
     CORS(app)
+
+    for blueprint in blueprints:
+        app.register_blueprint(blueprint)
 
     return app
