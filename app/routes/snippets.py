@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 from marshmallow import ValidationError
+from werkzeug.exceptions import BadRequest
 
 from app.extensions import db
 from app.models import Snippet
@@ -24,7 +25,15 @@ def get_snippet(snippet_id):
 @snippets_blueprint.post("")
 def create_snippet():
     try:
-        snippet = snippet_schema.load(request.get_json(silent=True) or {})
+        data = request.get_json()
+    except BadRequest:
+        return jsonify({"error": "Invalid JSON"}), 400
+
+    if data is None:
+        return jsonify({"error": "Invalid JSON"}), 400
+
+    try:
+        snippet = snippet_schema.load(data)
     except ValidationError as e:
         return jsonify({"error": e.messages}), 400
 
@@ -33,14 +42,22 @@ def create_snippet():
     return snippet_schema.dump(snippet), 201
 
 
-@snippets_blueprint.put("/<int:snippet_id>")
+@snippets_blueprint.patch("/<int:snippet_id>")
 def update_snippet(snippet_id):
     snippet = db.session.get(Snippet, snippet_id)
     if snippet is None:
         return jsonify({"error": "Snippet not found"}), 404
 
     try:
-        snippet_schema.load(request.get_json(silent=True) or {}, instance=snippet, partial=True)
+        data = request.get_json()
+    except BadRequest:
+        return jsonify({"error": "Invalid JSON"}), 400
+
+    if data is None:
+        return jsonify({"error": "Invalid JSON"}), 400
+
+    try:
+        snippet_schema.load(data, instance=snippet, partial=True)
     except ValidationError as e:
         return jsonify({"error": e.messages}), 400
 
